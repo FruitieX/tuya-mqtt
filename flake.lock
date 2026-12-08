@@ -48,11 +48,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793348683,
-        "narHash": "sha256-qv+P8z2xS5Xdws5Kigvr/WKJiaJSa6Ke8iH7ozmO53w=",
+        "lastModified": 1796734815,
+        "narHash": "sha256-16u9PWMkrOfMsOO8p2urejRYNYy7N71Dotu7C5t1x08=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "96a0986b0486341fbc163fa2fabc6d3b44cdcbf1",
+        "rev": "00937cecb042acd8f76a06824f4af5c2fad1b043",
         "type": "github"
       },
       "original": {

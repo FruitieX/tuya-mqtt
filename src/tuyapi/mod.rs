@@ -160,7 +160,7 @@ impl Truncate for PayloadStruct {
 
 impl Display for PayloadStruct {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let full_display = std::env::var("TUYA_FULL_DISPLAY").map_or_else(|_| false, |_| true);
+        let full_display = std::env::var("TUYA_FULL_DISPLAY").is_ok();
         if full_display {
             write!(f, "{}", serde_json::to_string(self).unwrap())
         } else {
