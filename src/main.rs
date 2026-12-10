@@ -19,7 +19,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         init_tuya(device, mqtt_client).await;
     }
 
-    tokio::signal::ctrl_c().await?;
+    // As PID 1 in a container, SIGTERM has no default action, so handle it too.
+    let mut sigterm = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
+    tokio::select! {
+        r = tokio::signal::ctrl_c() => r?,
+        _ = sigterm.recv() => {}
+    }
 
     Ok(())
 }
