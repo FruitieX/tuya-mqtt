@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Starts the image under test next to a broker and checks that it connects,
+# does its MQTT work (EXPECT: a regex matched against the broker log) and
+# keeps running.
+set -euo pipefail
+cd "$(dirname "$0")"
+: "${IMAGE:?set IMAGE to the image under test}"
+source ./expect.sh
+
+project="smoke-$$"
+compose() { docker compose -p "$project" "$@"; }
+trap 'compose logs --no-color; compose down -v >/dev/null 2>&1' EXIT
+
+compose up -d --quiet-pull
+for _ in $(seq 1 30); do
+  compose logs --no-color broker | grep -Eq "$EXPECT" && break
+  sleep 1
+done
+compose logs --no-color broker | grep -Eq "$EXPECT" || { echo "Broker never saw: $EXPECT" >&2; exit 1; }
+sleep 3
+running="$(docker inspect -f '{{.State.Running}}' "$(compose ps -aq app)")"
+[[ "$running" == true ]] || { echo "The app exited" >&2; exit 1; }
+echo "Smoke test passed"

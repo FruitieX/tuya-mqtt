@@ -92,6 +92,19 @@ jobs:
             type=semver,pattern={{major}}
             type=sha
 
+      - name: Build for smoke test
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          cache-from: type=gha
+          platforms: linux/amd64
+          load: true
+          tags: tuya-mqtt:ci
+
+      # Gates PRs (incl. Renovate's automerged updates) and main before publishing.
+      - name: Smoke test image
+        run: IMAGE=tuya-mqtt:ci .github/smoke/run.sh
+
       - name: Build
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0

@@ -1,0 +1,15 @@
+# Image smoke test (CI and local): the app starts from settings.toml and talks
+# to a throwaway MQTT broker. Run with `IMAGE=<image> .github/smoke/run.sh`.
+services:
+  broker:
+    image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+  app:
+    image: ${IMAGE:?set IMAGE to the image under test}
+    depends_on: [broker]
+    working_dir: /config
+    environment:
+      SKIP_SAMPLE_CONFIG: "1"
+    volumes:
+      - ./settings.toml:/config/Settings.toml:ro
