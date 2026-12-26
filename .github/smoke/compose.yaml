@@ -3,11 +3,18 @@
 services:
   broker:
     image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    healthcheck:
+      test: ["CMD", "mosquitto_pub", "-h", "127.0.0.1", "-t", "smoke/ready", "-n"]
+      interval: 1s
+      timeout: 2s
+      retries: 30
     volumes:
       - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
   app:
     image: ${IMAGE:?set IMAGE to the image under test}
-    depends_on: [broker]
+    depends_on:
+      broker:
+        condition: service_healthy
     working_dir: /config
     environment:
       SKIP_SAMPLE_CONFIG: "1"

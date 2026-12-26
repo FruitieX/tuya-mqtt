@@ -12,11 +12,17 @@ compose() { docker compose -p "$project" "$@"; }
 trap 'compose logs --no-color; compose down -v >/dev/null 2>&1' EXIT
 
 compose up -d --quiet-pull
-for _ in $(seq 1 30); do
-  compose logs --no-color broker | grep -Eq "$EXPECT" && break
+# Consume the whole log so pipefail cannot mistake a SIGPIPE for no match.
+for attempt in $(seq 1 30); do
+  if compose logs --no-color broker | grep -E "$EXPECT" >/dev/null; then
+    break
+  fi
+  if [[ "$attempt" == 30 ]]; then
+    echo "Broker never saw: $EXPECT" >&2
+    exit 1
+  fi
   sleep 1
 done
-compose logs --no-color broker | grep -Eq "$EXPECT" || { echo "Broker never saw: $EXPECT" >&2; exit 1; }
 sleep 3
 running="$(docker inspect -f '{{.State.Running}}' "$(compose ps -aq app)")"
 [[ "$running" == true ]] || { echo "The app exited" >&2; exit 1; }
